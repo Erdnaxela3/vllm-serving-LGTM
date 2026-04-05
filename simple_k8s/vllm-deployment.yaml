@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  namespace: vllm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vllm
+  template:
+    metadata:
+      labels:
+        app: vllm
+    spec:
+      containers:
+      - name: vllm
+        image: vllm/vllm-openai:latest
+        args:
+          - "--model"
+          - "openai/gpt-oss-20b"
+          - "--dtype"
+          - "auto"
+          - "--port"
+          - "8000"
+          - "--max-model-len"
+          - "4096"
+        ports:
+          - containerPort: 8000
+        resources:
+          limits:
+            nvidia.com/gpu: 1   # remove if CPU-only
+        env:
+          - name: HUGGING_FACE_HUB_TOKEN
+            value: "NOT_NECESSARY"
